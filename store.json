@@ -1,0 +1,200 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "ترابيزة بوهو دائرية",
+      "category": "living",
+      "material": "Solid Walnut · Rattan · Glass Top",
+      "description": "إطار والنت صلب، جوانب راتان طبيعي، سطح زجاج — روح بوهو أصيلة في قلب اللیفینج.",
+      "price": 8500,
+      "image": "/images/img1.jpg",
+      "available": true,
+      "tag": "متاح",
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 2,
+      "name": "ترابيزة عضوية سوداء",
+      "category": "living",
+      "material": "Matte Black · Solid Beech · Organic Shape",
+      "description": "شكل عضوي حر بقواعد اسطوانية — تصميم جريء بطلاء مطفي أسود يسيطر على المساحة.",
+      "price": 9200,
+      "image": "/images/img5.jpg",
+      "available": true,
+      "tag": "Black Edition",
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 3,
+      "name": "New Pably Vibes — ترابيزة القوس",
+      "category": "living",
+      "material": "Beige Top · Architectural Arch Base · Black",
+      "description": "سطح بيج ناعم فوق قاعدة قوسية معمارية سوداء — التناقض الجميل في قطعة واحدة.",
+      "price": 9800,
+      "image": "/images/img6.jpg",
+      "available": true,
+      "tag": "الأكثر طلبًا",
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 4,
+      "name": "Real Wood. Real Vibes. — ترابيزة بدرج",
+      "category": "living",
+      "material": "Solid Walnut · Oval Form · Built-in Drawer",
+      "description": "خشب والنت صلب بشكل بيضاوي مع درج مدمج — البساطة والذكاء في قطعة واحدة.",
+      "price": 10500,
+      "image": "/images/img7.jpg",
+      "available": true,
+      "tag": null,
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 5,
+      "name": "Wood. Storage. Beige. — طقم ترابيزات",
+      "category": "living",
+      "material": "Solid Walnut + Beige Upholstered Ottoman",
+      "description": "ترابيزة والنت دائرية مع أوتومان بيج مبطن — طقم لیفینج متكامل بروح راقية.",
+      "price": 11200,
+      "image": "/images/img8.jpg",
+      "available": true,
+      "tag": "جديد",
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 6,
+      "name": "ترابيزة الكيرفة — Kirfa",
+      "category": "living",
+      "material": "Solid Beech · Curved Tunnel Form",
+      "description": "مفيش زوايا حادة، كله نعومة — شكل نفقي منحني من خشب الزان الصلب بأناقة لا تنسى.",
+      "price": 9600,
+      "image": "/images/img9.jpg",
+      "available": true,
+      "tag": null,
+      "discount": {
+        "type": "percent",
+        "value": 15,
+        "label": "خصم الإطلاق 15%",
+        "startsAt": null,
+        "endsAt": null,
+        "active": true
+      },
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 7,
+      "name": "القوة في السواد — جانبية اسطوانية",
+      "category": "side",
+      "material": "Black Ash Wood · Cylinder Form · Matte Finish",
+      "description": "اسطوانة خشب رماد مطلية بالأسود المطفي — حضور قوي بتصميم بسيط يناسب كل ستايل.",
+      "price": 3400,
+      "image": "/images/img2.jpg",
+      "available": true,
+      "tag": "Black Edition",
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 8,
+      "name": "الركن الناقص — جانبية كروية",
+      "category": "side",
+      "material": "Solid Walnut · Column + Ball Base",
+      "description": "عمود والنت مع كرة خشبية في القاعدة — تفصيل مميز يحول الركن العادي لـ statement.",
+      "price": 3800,
+      "image": "/images/img3.jpg",
+      "available": true,
+      "tag": null,
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 9,
+      "name": "White x Wood Vibes — جانبية مخروطية",
+      "category": "side",
+      "material": "White MDF · Cone Form · Solid Base",
+      "description": "شكل مخروطي أبيض ناعم — اللون الفاتح يفتح المساحة ويضيف هدوء بصري لأي ركن.",
+      "price": 3100,
+      "image": "/images/img4.jpg",
+      "available": true,
+      "tag": null,
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 10,
+      "name": "جانبية — قيد التصنيع",
+      "category": "side",
+      "material": "تفاصيل قريبًا",
+      "description": "هذا التصميم غير متاح حالياً — تواصل معنا للحجز المسبق أو لمعرفة موعد الإتاحة.",
+      "price": 0,
+      "image": "/images/img3.jpg",
+      "available": false,
+      "tag": "غير متاح",
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 11,
+      "name": "أوتومان تخزين — Beige Storage",
+      "category": "storage",
+      "material": "Walnut Frame · Beige Upholstery · Storage Inside",
+      "description": "أوتومان مبطن ببيج فاخر مع إطار والنت — تخزين ذكي داخل قطعة أنيقة.",
+      "price": 5600,
+      "image": "/images/img8.jpg",
+      "available": true,
+      "tag": "جديد",
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 12,
+      "name": "جزامة خشب — قيد التصنيع",
+      "category": "storage",
+      "material": "تفاصيل قريبًا",
+      "description": "هذا التصميم غير متاح حالياً — تواصل معنا للحجز المسبق.",
+      "price": 0,
+      "image": "/images/img1.jpg",
+      "available": false,
+      "tag": "غير متاح",
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    },
+    {
+      "id": 13,
+      "name": "جزامة بوهو — قيد التصنيع",
+      "category": "storage",
+      "material": "تفاصيل قريبًا",
+      "description": "هذا التصميم غير متاح حالياً — تواصل معنا للحجز المسبق.",
+      "price": 0,
+      "image": "/images/img7.jpg",
+      "available": false,
+      "tag": "غير متاح",
+      "discount": null,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    }
+  ],
+  "discounts": [
+    {
+      "id": 1,
+      "code": "RIVA10",
+      "type": "percent",
+      "value": 10,
+      "appliesTo": null,
+      "minOrderValue": 3000,
+      "startsAt": null,
+      "endsAt": null,
+      "active": true,
+      "createdAt": "2026-06-30T09:25:58.087Z"
+    }
+  ],
+  "orders": [],
+  "counters": {
+    "product": 13,
+    "discount": 1,
+    "order": 0
+  }
+}

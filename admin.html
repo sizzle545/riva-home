@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم Riva Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Cairo',sans-serif; background:#F5F2ED; color:#2C2C2A; }
+  .topbar { background:#2C2C2A; color:#fff; padding:1.1rem 2rem; display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; }
+  .logo span { color:#B8895A; }
+  .tabs { display:flex; gap:.5rem; padding:1.2rem 2rem 0; background:#FAFAF8; border-bottom:1px solid #C8C2BA; }
+  .tab { padding:.7rem 1.4rem; cursor:pointer; font-size:.85rem; color:#6B6560; border-bottom:2px solid transparent; transition:all .2s; }
+  .tab.active { color:#2C2C2A; border-color:#B8895A; font-weight:600; }
+  main { padding:2rem; max-width:1200px; margin:0 auto; }
+  .view { display:none; }
+  .view.active { display:block; }
+
+  .login-box { max-width:380px; margin:6rem auto; background:#fff; padding:2.5rem; box-shadow:0 10px 30px rgba(0,0,0,.06); }
+  .login-box h2 { font-family:'Playfair Display',serif; margin-bottom:1.5rem; }
+  input, select, textarea { width:100%; border:1px solid #C8C2BA; padding:.7rem .9rem; font-family:'Cairo'; font-size:.85rem; outline:none; margin-bottom:.9rem; background:#fff; }
+  input:focus, select:focus, textarea:focus { border-color:#B8895A; }
+  label { display:block; font-size:.78rem; color:#6B6560; margin-bottom:.3rem; }
+  button.btn { background:#2C2C2A; color:#fff; border:none; padding:.75rem 1.5rem; font-size:.85rem; cursor:pointer; transition:background .2s; }
+  button.btn:hover { background:#B8895A; }
+  button.btn-danger { background:#B85A5A; }
+  button.btn-danger:hover { background:#a14444; }
+  button.btn-sm { padding:.4rem .9rem; font-size:.75rem; }
+
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2rem; }
+  .stat-card { background:#fff; padding:1.4rem; text-align:center; }
+  .stat-num { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; }
+  .stat-label { font-size:.75rem; color:#6B6560; margin-top:.3rem; }
+
+  .panel { background:#fff; padding:1.6rem; margin-bottom:1.5rem; }
+  .panel h3 { font-family:'Playfair Display',serif; margin-bottom:1rem; font-size:1.1rem; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+  table { width:100%; border-collapse:collapse; font-size:.83rem; }
+  th, td { padding:.7rem .6rem; text-align:right; border-bottom:1px solid #F0EDE6; }
+  th { color:#6B6560; font-weight:600; font-size:.78rem; }
+  td img { width:42px; height:42px; object-fit:cover; }
+  .badge { padding:.25rem .7rem; font-size:.7rem; display:inline-block; }
+  .badge.available { background:#5B8A6E22; color:#5B8A6E; }
+  .badge.unavailable { background:#6B656022; color:#6B6560; }
+  .badge.discount { background:#B8895A22; color:#B8895A; }
+  select.status-select { width:auto; margin:0; padding:.35rem .6rem; font-size:.78rem; }
+  .actions { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+  .msg { padding:.7rem 1rem; font-size:.82rem; margin-bottom:1rem; display:none; }
+  .msg.show { display:block; }
+  .msg.ok { background:#5B8A6E22; color:#5B8A6E; }
+  .msg.err { background:#B85A5A22; color:#B85A5A; }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login-box">
+  <h2>لوحة تحكم Riva Home</h2>
+  <label>مفتاح الأدمن (x-admin-key)</label>
+  <input type="password" id="adminKeyInput" placeholder="riva-admin-2025">
+  <button class="btn" style="width:100%" onclick="login()">دخول</button>
+  <div id="loginMsg" class="msg"></div>
+</div>
+
+<div id="appView" style="display:none">
+  <div class="topbar">
+    <div class="logo">RIVA<span>HOME</span> — Admin</div>
+    <button class="btn btn-sm" onclick="logout()">تسجيل خروج</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-view="dashboard">الرئيسية</div>
+    <div class="tab" data-view="products">المنتجات</div>
+    <div class="tab" data-view="discounts">أكواد الخصم</div>
+    <div class="tab" data-view="orders">الطلبات</div>
+  </div>
+
+  <main>
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="view" id="view-products">
+      <div class="panel">
+        <h3>إضافة منتج جديد</h3>
+        <div id="productMsg" class="msg"></div>
+        <div class="form-row">
+          <div><label>اسم المنتج</label><input id="p_name"></div>
+          <div><label>الفئة</label>
+            <select id="p_category">
+              <option value="living">طاولات معيشة</option>
+              <option value="side">طاولات جانبية</option>
+              <option value="storage">تخزين وجزامة</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div><label>السعر (جنيه)</label><input id="p_price" type="number"></div>
+          <div><label>رابط الصورة</label><input id="p_image" placeholder="/images/img1.jpg"></div>
+        </div>
+        <div class="form-row">
+          <div><label>الخامة</label><input id="p_material" placeholder="Solid Walnut..."></div>
+          <div><label>الوسم (اختياري)</label><input id="p_tag" placeholder="جديد / الأكثر طلبًا"></div>
+        </div>
+        <label>الوصف</label>
+        <textarea id="p_description" rows="2"></textarea>
+        <label><input type="checkbox" id="p_available" checked style="width:auto;display:inline-block;margin-left:.4rem"> متاح للبيع</label>
+        <br><br>
+        <button class="btn" onclick="createProduct()">إضافة المنتج</button>
+      </div>
+
+      <div class="panel">
+        <h3>كل المنتجات</h3>
+        <table>
+          <thead><tr><th>صورة</th><th>الاسم</th><th>الفئة</th><th>السعر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody id="productsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DISCOUNTS -->
+    <div class="view" id="view-discounts">
+      <div class="panel">
+        <h3>إنشاء كود خصم جديد</h3>
+        <div id="discountMsg" class="msg"></div>
+        <div class="form-row">
+          <div><label>الكود</label><input id="d_code" placeholder="RIVA10" style="text-transform:uppercase"></div>
+          <div><label>النوع</label>
+            <select id="d_type">
+              <option value="percent">نسبة مئوية %</option>
+              <option value="fixed">قيمة ثابتة (جنيه)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div><label>القيمة</label><input id="d_value" type="number"></div>
+          <div><label>الحد الأدنى للطلب (اختياري)</label><input id="d_min" type="number" placeholder="0"></div>
+        </div>
+        <button class="btn" onclick="createDiscount()">إنشاء الكود</button>
+      </div>
+
+      <div class="panel">
+        <h3>أكواد الخصم الحالية</h3>
+        <table>
+          <thead><tr><th>الكود</th><th>النوع</th><th>القيمة</th><th>الحد الأدنى</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody id="discountsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>خصم تلقائي على منتج معين</h3>
+        <p style="font-size:.82rem;color:#6B6560;margin-bottom:1rem">اختر منتج وحط عليه خصم يظهر تلقائي في المتجر بدون الحاجة لكود.</p>
+        <div class="form-row">
+          <div><label>المنتج</label><select id="pd_product"></select></div>
+          <div><label>النوع</label>
+            <select id="pd_type">
+              <option value="percent">نسبة مئوية %</option>
+              <option value="fixed">قيمة ثابتة (جنيه)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div><label>القيمة</label><input id="pd_value" type="number"></div>
+          <div><label>تسمية الخصم (اختياري)</label><input id="pd_label" placeholder="مثال: خصم الجمعة البيضاء"></div>
+        </div>
+        <button class="btn" onclick="setProductDiscount()">تطبيق الخصم</button>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="view" id="view-orders">
+      <div class="panel">
+        <h3>كل الطلبات</h3>
+        <table>
+          <thead><tr><th>رقم الطلب</th><th>العميل</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th><th>تغيير الحالة</th></tr></thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+let ADMIN_KEY = sessionStorage.getItem('riva_admin_key') || '';
+let PRODUCTS_CACHE = [];
+
+function authHeaders() {
+  return { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY };
+}
+
+function login() {
+  ADMIN_KEY = document.getElementById('adminKeyInput').value.trim();
+  if (!ADMIN_KEY) return;
+  sessionStorage.setItem('riva_admin_key', ADMIN_KEY);
+  verifyAndEnter();
+}
+function logout() {
+  sessionStorage.removeItem('riva_admin_key');
+  ADMIN_KEY = '';
+  document.getElementById('appView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'block';
+}
+
+async function verifyAndEnter() {
+  const res = await fetch('/api/admin/stats', { headers: authHeaders() });
+  if (!res.ok) {
+    document.getElementById('loginMsg').textContent = 'مفتاح الأدمن غير صحيح';
+    document.getElementById('loginMsg').className = 'msg show err';
+    return;
+  }
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('appView').style.display = 'block';
+  loadAll();
+}
+
+if (ADMIN_KEY) verifyAndEnter();
+
+// tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-' + tab.dataset.view).classList.add('active');
+  });
+});
+
+async function loadAll() {
+  await Promise.all([loadStats(), loadProducts(), loadDiscounts(), loadOrders()]);
+}
+
+async function loadStats() {
+  const res = await fetch('/api/admin/stats', { headers: authHeaders() });
+  const s = await res.json();
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${s.totalProducts}</div><div class="stat-label">إجمالي المنتجات</div></div>
+    <div class="stat-card"><div class="stat-num">${s.availableProducts}</div><div class="stat-label">منتجات متاحة</div></div>
+    <div class="stat-card"><div class="stat-num">${s.totalOrders}</div><div class="stat-label">إجمالي الطلبات</div></div>
+    <div class="stat-card"><div class="stat-num">${s.pendingOrders}</div><div class="stat-label">طلبات قيد المراجعة</div></div>
+    <div class="stat-card"><div class="stat-num">${s.totalRevenue.toLocaleString('ar-EG')}</div><div class="stat-label">إجمالي الإيرادات (جنيه)</div></div>
+    <div class="stat-card"><div class="stat-num">${s.activeDiscounts}</div><div class="stat-label">أكواد خصم نشطة</div></div>
+  `;
+}
+
+async function loadProducts() {
+  const res = await fetch('/api/products');
+  PRODUCTS_CACHE = await res.json();
+
+  document.getElementById('productsTableBody').innerHTML = PRODUCTS_CACHE.map(p => `
+    <tr>
+      <td><img src="${p.image}"></td>
+      <td>${p.name}</td>
+      <td>${categoryLabel(p.category)}</td>
+      <td>${p.finalPrice} جنيه ${p.hasDiscount ? `<span class="badge discount">${p.discountLabel}</span>` : ''}</td>
+      <td><span class="badge ${p.available ? 'available' : 'unavailable'}">${p.available ? 'متاح' : 'غير متاح'}</span></td>
+      <td class="actions">
+        <button class="btn btn-sm" onclick="toggleAvailable(${p.id}, ${!p.available})">${p.available ? 'إخفاء' : 'إظهار'}</button>
+        ${p.discount ? `<button class="btn btn-sm btn-danger" onclick="removeDiscount(${p.id})">إزالة الخصم</button>` : ''}
+        <button class="btn btn-sm btn-danger" onclick="deleteProduct(${p.id})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('pd_product').innerHTML = PRODUCTS_CACHE.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+function categoryLabel(c) {
+  return { living: 'معيشة', side: 'جانبية', storage: 'تخزين' }[c] || c;
+}
+
+async function createProduct() {
+  const msgEl = document.getElementById('productMsg');
+  const body = {
+    name: document.getElementById('p_name').value.trim(),
+    category: document.getElementById('p_category').value,
+    price: Number(document.getElementById('p_price').value),
+    image: document.getElementById('p_image').value.trim(),
+    material: document.getElementById('p_material').value.trim(),
+    tag: document.getElementById('p_tag').value.trim() || null,
+    description: document.getElementById('p_description').value.trim(),
+    available: document.getElementById('p_available').checked
+  };
+  const res = await fetch('/api/admin/products', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) { msgEl.textContent = data.error; msgEl.className = 'msg show err'; return; }
+  msgEl.textContent = 'تمت إضافة المنتج بنجاح';
+  msgEl.className = 'msg show ok';
+  ['p_name','p_price','p_image','p_material','p_tag','p_description'].forEach(id => document.getElementById(id).value = '');
+  loadProducts(); loadStats();
+}
+
+async function toggleAvailable(id, newVal) {
+  await fetch(`/api/admin/products/${id}`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ available: newVal }) });
+  loadProducts(); loadStats();
+}
+async function deleteProduct(id) {
+  if (!confirm('متأكد من حذف هذا المنتج؟')) return;
+  await fetch(`/api/admin/products/${id}`, { method: 'DELETE', headers: authHeaders() });
+  loadProducts(); loadStats();
+}
+async function removeDiscount(id) {
+  await fetch(`/api/admin/products/${id}/discount`, { method: 'DELETE', headers: authHeaders() });
+  loadProducts();
+}
+async function setProductDiscount() {
+  const id = document.getElementById('pd_product').value;
+  const body = {
+    type: document.getElementById('pd_type').value,
+    value: Number(document.getElementById('pd_value').value),
+    label: document.getElementById('pd_label').value.trim() || undefined
+  };
+  await fetch(`/api/admin/products/${id}/discount`, { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+  document.getElementById('pd_value').value = '';
+  document.getElementById('pd_label').value = '';
+  loadProducts();
+}
+
+async function loadDiscounts() {
+  const res = await fetch('/api/admin/discounts', { headers: authHeaders() });
+  const discounts = await res.json();
+  document.getElementById('discountsTableBody').innerHTML = discounts.map(d => `
+    <tr>
+      <td><strong>${d.code}</strong></td>
+      <td>${d.type === 'percent' ? 'نسبة %' : 'قيمة ثابتة'}</td>
+      <td>${d.value}${d.type === 'percent' ? '%' : ' جنيه'}</td>
+      <td>${d.minOrderValue || '—'}</td>
+      <td><span class="badge ${d.active ? 'available' : 'unavailable'}">${d.active ? 'نشط' : 'متوقف'}</span></td>
+      <td class="actions">
+        <button class="btn btn-sm" onclick="toggleDiscountActive(${d.id}, ${!d.active})">${d.active ? 'إيقاف' : 'تفعيل'}</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteDiscount(${d.id})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function createDiscount() {
+  const msgEl = document.getElementById('discountMsg');
+  const body = {
+    code: document.getElementById('d_code').value.trim(),
+    type: document.getElementById('d_type').value,
+    value: Number(document.getElementById('d_value').value),
+    minOrderValue: document.getElementById('d_min').value ? Number(document.getElementById('d_min').value) : null
+  };
+  const res = await fetch('/api/admin/discounts', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) { msgEl.textContent = data.error; msgEl.className = 'msg show err'; return; }
+  msgEl.textContent = 'تم إنشاء الكود بنجاح';
+  msgEl.className = 'msg show ok';
+  ['d_code','d_value','d_min'].forEach(id => document.getElementById(id).value = '');
+  loadDiscounts(); loadStats();
+}
+async function toggleDiscountActive(id, newVal) {
+  await fetch(`/api/admin/discounts/${id}`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ active: newVal }) });
+  loadDiscounts();
+}
+async function deleteDiscount(id) {
+  if (!confirm('متأكد من حذف هذا الكود؟')) return;
+  await fetch(`/api/admin/discounts/${id}`, { method: 'DELETE', headers: authHeaders() });
+  loadDiscounts(); loadStats();
+}
+
+async function loadOrders() {
+  const res = await fetch('/api/admin/orders', { headers: authHeaders() });
+  const orders = await res.json();
+  const statusLabels = { pending:'قيد المراجعة', confirmed:'تم التأكيد', shipped:'تم الشحن', delivered:'تم التوصيل', cancelled:'ملغي' };
+  document.getElementById('ordersTableBody').innerHTML = orders.map(o => `
+    <tr>
+      <td><strong>${o.ref}</strong></td>
+      <td>${o.customer.name}<br><small style="color:#6B6560">${o.customer.phone}</small></td>
+      <td>${o.total} جنيه</td>
+      <td><span class="badge ${o.status === 'delivered' ? 'available' : o.status === 'cancelled' ? 'unavailable' : 'discount'}">${statusLabels[o.status]}</span></td>
+      <td>${new Date(o.createdAt).toLocaleDateString('ar-EG')}</td>
+      <td>
+        <select class="status-select" onchange="updateOrderStatus(${o.id}, this.value)">
+          ${Object.entries(statusLabels).map(([val,label]) => `<option value="${val}" ${o.status===val?'selected':''}>${label}</option>`).join('')}
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+async function updateOrderStatus(id, status) {
+  await fetch(`/api/admin/orders/${id}/status`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ status }) });
+  loadStats();
+}
+</script>
+</body>
+</html>

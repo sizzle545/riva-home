@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تتبع الطلب — Riva Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family:'Cairo',sans-serif; background:#FAFAF8; color:#2C2C2A; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding: 3rem 1.5rem; }
+  .logo { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; margin-bottom:2.5rem; }
+  .logo span { color:#B8895A; }
+  .box { width:480px; max-width:100%; }
+  .search-row { display:flex; gap:.6rem; margin-bottom:2rem; }
+  input { flex:1; border:1px solid #C8C2BA; padding:.85rem 1rem; font-family:'Cairo'; font-size:.9rem; outline:none; }
+  input:focus { border-color:#B8895A; }
+  button { background:#2C2C2A; color:#fff; border:none; padding:.85rem 1.6rem; font-size:.85rem; cursor:pointer; transition:background .2s; }
+  button:hover { background:#B8895A; }
+  .card { background:#F5F2ED; padding:1.6rem; margin-top:1rem; display:none; }
+  .card.show { display:block; }
+  .row { display:flex; justify-content:space-between; padding:.5rem 0; font-size:.85rem; border-bottom:1px solid rgba(184,137,90,.15); }
+  .status { display:inline-block; padding:.3rem .9rem; font-size:.78rem; background:#2C2C2A; color:#fff; }
+  .status.delivered { background:#5B8A6E; }
+  .status.cancelled { background:#B85A5A; }
+  .item-row { display:flex; gap:.8rem; padding:.7rem 0; border-bottom:1px solid rgba(184,137,90,.1); align-items:center; }
+  .item-row img { width:48px; height:48px; object-fit:cover; }
+  .err { color:#B85A5A; font-size:.85rem; margin-top:1rem; }
+  a.back { display:inline-block; margin-top:2rem; color:#6B6560; font-size:.82rem; text-decoration:none; }
+  a.back:hover { color:#B8895A; }
+</style>
+</head>
+<body>
+  <div class="logo">RIVA<span>HOME</span></div>
+  <div class="box">
+    <div class="search-row">
+      <input type="text" id="refInput" placeholder="أدخل رقم الطلب (مثال: RV-XXXXXX)">
+      <button onclick="track()">تتبع</button>
+    </div>
+    <div id="errMsg" class="err"></div>
+    <div class="card" id="orderCard"></div>
+  </div>
+  <a class="back" href="/">← العودة للمتجر</a>
+
+<script>
+async function track() {
+  const ref = document.getElementById('refInput').value.trim();
+  const errEl = document.getElementById('errMsg');
+  const card = document.getElementById('orderCard');
+  errEl.textContent = '';
+  card.classList.remove('show');
+  if (!ref) { errEl.textContent = 'برجاء إدخال رقم الطلب'; return; }
+
+  try {
+    const res = await fetch(`/api/orders/track/${encodeURIComponent(ref)}`);
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.error || 'لم يتم العثور على الطلب'; return; }
+
+    const statusLabels = { pending:'قيد المراجعة', confirmed:'تم التأكيد', shipped:'تم الشحن', delivered:'تم التوصيل', cancelled:'ملغي' };
+
+    card.innerHTML = `
+      <div class="row"><span>رقم الطلب</span><strong>${data.ref}</strong></div>
+      <div class="row"><span>الحالة</span><span class="status ${data.status}">${statusLabels[data.status]||data.status}</span></div>
+      <div class="row"><span>التاريخ</span><span>${new Date(data.createdAt).toLocaleDateString('ar-EG')}</span></div>
+      <div style="margin-top:1rem">
+        ${data.items.map(it => `
+          <div class="item-row">
+            <img src="${it.image}" alt="">
+            <div style="flex:1">${it.name}<br><small style="color:#6B6560">${it.qty} × ${it.unitPrice} جنيه</small></div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="row" style="margin-top:1rem"><span>الإجمالي الفرعي</span><span>${data.subtotal} جنيه</span></div>
+      ${data.discountAmount ? `<div class="row"><span>الخصم${data.couponCode ? ' ('+data.couponCode+')' : ''}</span><span>-${data.discountAmount} جنيه</span></div>` : ''}
+      <div class="row" style="font-weight:700"><span>الإجمالي</span><span>${data.total} جنيه</span></div>
+    `;
+    card.classList.add('show');
+  } catch (e) {
+    errEl.textContent = 'تعذر الاتصال بالسيرفر';
+  }
+}
+document.getElementById('refInput').addEventListener('keydown', e => { if (e.key === 'Enter') track(); });
+</script>
+</body>
+</html>
